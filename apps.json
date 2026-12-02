@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Multicram",
+    "tagline": "Remote multicam for OBS. Go live with a guest and it switches to whoever’s talking, or record up to five people at full quality, all starting on the same frame.",
+    "repo": "benpaq/multicram",
+    "file": "Multicram.exe",
+    "platform": "Windows 10 or 11, OBS 30 or newer",
+    "accent": "#22B573",
+    "unsigned": true
+  }
+]
