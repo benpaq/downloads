@@ -12,7 +12,7 @@
     "name": "Grabber",
     "tagline": "Paste a link, get the video. A simple window for yt-dlp that saves MP4s, MP3s and thumbnails from YouTube and 1,000+ other sites, and sets itself up on first launch.",
     "repo": "benpaq/grabber",
-    "file": "Grabber.exe",
+    "file": "GrabberSetup.exe",
     "platform": "Windows 10 or 11",
     "accent": "#EF4444",
     "unsigned": true
