@@ -16,5 +16,14 @@
     "platform": "Windows 10 or 11",
     "accent": "#EF4444",
     "unsigned": true
+  },
+  {
+    "name": "Benny's VEGAS Tools",
+    "tagline": "One installer for my editing tools: 9:16 face tracking, facecam layouts, auto multicam switching and auto captions for VEGAS Pro, plus a click and noise cleaner for Audition. Updates itself.",
+    "repo": "benpaq/bennysvegastools",
+    "file": "BennysVegasToolsSetup.exe",
+    "platform": "Windows 10 or 11, VEGAS Pro 23",
+    "accent": "#8B5CF6",
+    "unsigned": true
   }
 ]
