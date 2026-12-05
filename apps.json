@@ -25,5 +25,14 @@
     "platform": "Windows 10 or 11, VEGAS Pro 23",
     "accent": "#8B5CF6",
     "unsigned": true
+  },
+  {
+    "name": "armeniabot Activities",
+    "tagline": "The armeniabot game library on your PC, looking just like it does in Discord. Sign in with Discord and your saves follow you between the app, Discord and the web.",
+    "repo": "benpaq/armeniabot-launcher-releases",
+    "file": "armeniabot-Activities-Setup.exe",
+    "platform": "Windows 10 or 11",
+    "accent": "#46C46E",
+    "unsigned": true
   }
 ]
