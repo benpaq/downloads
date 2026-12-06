@@ -33,6 +33,13 @@
     "file": "armeniabot-Activities-Setup.exe",
     "platform": "Windows 10 or 11",
     "accent": "#46C46E",
-    "unsigned": true
+    "unsigned": true,
+    "android": {
+      "file": "armeniabot-Activities.apk",
+      "tag": "android-latest",
+      "builds": "android-",
+      "platform": "Android 7 or newer",
+      "tagline": "The armeniabot game library on your Android phone. ArmeniamonDaily and PVP Battles to start, with a Daily reminder at the time you pick. Sign in with Discord and your saves follow you everywhere."
+    }
   }
 ]

@@ -69,12 +69,17 @@ footer{margin-top:36px;color:var(--dim);font-size:14px}
       <small data-size></small>
     </div>
     <p class="warn" data-warn hidden>Windows may say “Windows protected your PC” because the app isn’t signed. Click More info, then Run anyway.</p>
+    <p class="warn" data-warn-apk hidden>It’s an .apk, so Android asks once to allow installs from your browser: tap Settings, turn on Allow from this source, then go back and tap Install. After that the app updates itself.</p>
     <details data-what hidden><summary>What’s new</summary><div class="notes" data-notes></div></details>
     <div class="links"><a data-all>All builds</a></div>
   </article>
 </template>
 <script>
 (async()=>{
+  // on an Android phone, an app with an "android" entry offers its .apk instead (its builds are releases tagged android-<n>,
+  // the newest also under the fixed tag android-latest); everywhere else the Windows download, as before
+  const onAndroid=/Android/i.test(navigator.userAgent);
+  const onIPhone=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   const box=document.getElementById('apps'),tpl=document.getElementById('row');
   let apps=[];
   try{apps=await (await fetch('apps.json',{cache:'no-store'})).json()}catch(e){box.innerHTML='<p class="meta">Couldn’t load the app list.</p>';return}
@@ -91,6 +96,30 @@ footer{margin-top:36px;color:var(--dim);font-size:14px}
     q('[data-all]').href=gh+'/releases';
     q('[data-warn]').hidden=!a.unsigned;
     box.append(n);
+    if(a.android&&(onAndroid||onIPhone)){
+      const d=a.android;
+      if(onIPhone){q('[data-meta]').textContent='The phone app is for Android only for now. '+(a.platform||'');continue}
+      q('[data-meta]').textContent=d.platform||'';
+      if(d.tagline)q('[data-tag]').textContent=d.tagline;
+      q('[data-dl]').href=gh+'/releases/download/'+d.tag+'/'+encodeURIComponent(d.file);
+      q('[data-dl] span').textContent='Download for Android';
+      q('[data-warn]').hidden=true;q('[data-warn-apk]').hidden=false;
+      const pc=document.createElement('a');pc.href=gh+'/releases/latest/download/'+encodeURIComponent(a.file);pc.textContent='Windows version';
+      q('.links').prepend(pc);
+      fetch('https://api.github.com/repos/'+a.repo+'/releases?per_page=30').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
+        const re=new RegExp('^'+d.builds+'(\\d+)$');
+        const rel=list.filter(x=>!x.draft&&re.test(x.tag_name)).sort((x,y)=>+y.tag_name.match(re)[1]-+x.tag_name.match(re)[1])[0];
+        if(!rel)return;
+        const f=(rel.assets||[]).find(x=>x.name===d.file);
+        const when=new Date(rel.published_at).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+        const m=q('[data-meta]');m.textContent='';
+        const b=document.createElement('b');b.textContent=rel.name||rel.tag_name;m.append(b,', '+when+(d.platform?'. '+d.platform:''));
+        if(f)q('[data-size]').textContent=d.file+', '+Math.max(1,Math.round(f.size/1048576))+' MB';
+        const body=(rel.body||'').split('\n').filter(l=>!/^(Co-Authored-By|Claude-Session):|^https?:\/\/\S+$/.test(l.trim())).join('\n').trim();
+        if(body){q('[data-notes]').textContent=body;q('[data-what]').hidden=false}
+      }).catch(()=>{});
+      continue;
+    }
     fetch('https://api.github.com/repos/'+a.repo+'/releases/latest').then(r=>r.ok?r.json():Promise.reject()).then(rel=>{
       const f=(rel.assets||[]).find(x=>x.name===a.file);
       const when=new Date(rel.published_at).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
