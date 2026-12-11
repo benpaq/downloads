@@ -126,6 +126,11 @@ footer{margin-top:36px;color:var(--dim);font-size:14px}
       const m=q('[data-meta]');m.textContent='';
       const b=document.createElement('b');b.textContent=rel.name||rel.tag_name;m.append(b,', '+when+(a.platform?'. '+a.platform:''));
       if(f)q('[data-size]').textContent=a.file+', '+Math.max(1,Math.round(f.size/1048576))+' MB';
+      // a second, smaller link for the whole app in one file (when the button is a small web installer), once the
+      // newest release has it
+      const ff=a.full&&(rel.assets||[]).find(x=>x.name===a.full.file);
+      if(ff){const l=document.createElement('a');l.href=gh+'/releases/latest/download/'+encodeURIComponent(a.full.file);
+        l.textContent=(a.full.label||'Full installer')+' ('+Math.max(1,Math.round(ff.size/1048576))+' MB)';q('.links').prepend(l)}
       const body=(rel.body||'').trim();
       if(body){q('[data-notes]').textContent=body;q('[data-what]').hidden=false}
     }).catch(()=>{});
