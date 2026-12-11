@@ -31,6 +31,10 @@
     "tagline": "The armeniabot game library on your PC, looking just like it does in Discord. Sign in with Discord and your saves follow you between the app, Discord and the web.",
     "repo": "benpaq/armeniabot-launcher-releases",
     "file": "armeniabot-Activities-Setup.exe",
+    "full": {
+      "file": "armeniabot-Activities-Setup-Full.exe",
+      "label": "Full installer, works offline"
+    },
     "platform": "Windows 10 or 11",
     "accent": "#46C46E",
     "unsigned": true,
