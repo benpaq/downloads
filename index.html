@@ -69,6 +69,7 @@ footer{margin-top:36px;color:var(--dim);font-size:14px}
       <small data-size></small>
     </div>
     <p class="warn" data-warn hidden>Windows may say “Windows protected your PC” because the app isn’t signed. Click More info, then Run anyway.</p>
+    <p class="warn" data-warn-deck hidden>On a Steam Deck, open it in Desktop Mode: right-click the file, choose Properties, then Permissions, and tick “Is executable”. Open it, sign in, and press Add to Steam. After that it’s in your Steam library under Non-Steam, and it updates itself.</p>
     <p class="warn" data-warn-apk hidden>It’s an .apk, so Android asks once to allow installs from your browser: tap Settings, turn on Allow from this source, then go back and tap Install. After that the app updates itself.</p>
     <details data-what hidden><summary>What’s new</summary><div class="notes" data-notes></div></details>
     <div class="links"><a data-all>All builds</a></div>
@@ -80,6 +81,9 @@ footer{margin-top:36px;color:var(--dim);font-size:14px}
   // the newest also under the fixed tag android-latest); everywhere else the Windows download, as before
   const onAndroid=/Android/i.test(navigator.userAgent);
   const onIPhone=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // a Steam Deck's browser in Desktop Mode says plain "X11; Linux x86_64": any Linux desktop (not Android, not a Chromebook)
+  // gets an app's "linux" file (it ships in the same releases as the Windows one)
+  const onLinux=!onAndroid&&!/CrOS/.test(navigator.userAgent)&&/Linux/i.test(navigator.userAgent);
   const box=document.getElementById('apps'),tpl=document.getElementById('row');
   let apps=[];
   try{apps=await (await fetch('apps.json',{cache:'no-store'})).json()}catch(e){box.innerHTML='<p class="meta">Couldn’t load the app list.</p>';return}
@@ -120,15 +124,30 @@ footer{margin-top:36px;color:var(--dim);font-size:14px}
       }).catch(()=>{});
       continue;
     }
+    const lx=onLinux&&a.linux;
+    if(lx){
+      if(lx.tagline)q('[data-tag]').textContent=lx.tagline;
+      q('[data-meta]').textContent=lx.platform||'';
+      q('[data-dl]').href=gh+'/releases/latest/download/'+encodeURIComponent(lx.file);
+      q('[data-dl] span').textContent=lx.label||'Download for Linux';
+      q('[data-warn]').hidden=true;q('[data-warn-deck]').hidden=false;
+      const pc=document.createElement('a');pc.href=gh+'/releases/latest/download/'+encodeURIComponent(a.file);pc.textContent='Windows version';
+      q('.links').prepend(pc);
+    }
+    const file=lx?lx.file:a.file,plat=lx?lx.platform:a.platform;
     fetch('https://api.github.com/repos/'+a.repo+'/releases/latest').then(r=>r.ok?r.json():Promise.reject()).then(rel=>{
-      const f=(rel.assets||[]).find(x=>x.name===a.file);
+      const f=(rel.assets||[]).find(x=>x.name===file);
       const when=new Date(rel.published_at).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
       const m=q('[data-meta]');m.textContent='';
-      const b=document.createElement('b');b.textContent=rel.name||rel.tag_name;m.append(b,', '+when+(a.platform?'. '+a.platform:''));
-      if(f)q('[data-size]').textContent=a.file+', '+Math.max(1,Math.round(f.size/1048576))+' MB';
+      const b=document.createElement('b');b.textContent=rel.name||rel.tag_name;m.append(b,', '+when+(plat?'. '+plat:''));
+      if(f)q('[data-size]').textContent=file+', '+Math.max(1,Math.round(f.size/1048576))+' MB';
+      // elsewhere, a small link to the Steam Deck / Linux file, once the newest release has it
+      const fl=!lx&&a.linux&&(rel.assets||[]).find(x=>x.name===a.linux.file);
+      if(fl){const l=document.createElement('a');l.href=gh+'/releases/latest/download/'+encodeURIComponent(a.linux.file);
+        l.textContent=(a.linux.link||'Linux version')+' ('+Math.max(1,Math.round(fl.size/1048576))+' MB)';q('.links').prepend(l)}
       // a second, smaller link for the whole app in one file (when the button is a small web installer), once the
       // newest release has it
-      const ff=a.full&&(rel.assets||[]).find(x=>x.name===a.full.file);
+      const ff=!lx&&a.full&&(rel.assets||[]).find(x=>x.name===a.full.file);
       if(ff){const l=document.createElement('a');l.href=gh+'/releases/latest/download/'+encodeURIComponent(a.full.file);
         l.textContent=(a.full.label||'Full installer')+' ('+Math.max(1,Math.round(ff.size/1048576))+' MB)';q('.links').prepend(l)}
       const body=(rel.body||'').trim();
