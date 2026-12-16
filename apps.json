@@ -44,6 +44,13 @@
       "builds": "android-",
       "platform": "Android 7 or newer",
       "tagline": "The armeniabot game library on your Android phone. ArmeniamonDaily and PVP Battles to start, with a Daily reminder at the time you pick. Sign in with Discord and your saves follow you everywhere."
+    },
+    "linux": {
+      "file": "armeniabot-Activities-SteamDeck.AppImage",
+      "label": "Download for Steam Deck",
+      "platform": "Steam Deck, or any 64-bit Linux",
+      "tagline": "The armeniabot game library on your Steam Deck: full screen with controller controls in Gaming Mode, and it adds itself to your Steam library. Sign in with Discord and your saves follow you everywhere.",
+      "link": "Steam Deck / Linux version"
     }
   }
 ]
